@@ -1,0 +1,15 @@
+code,title,stage
+M101,Circuits,early
+M102,Programming 1,early
+M103,Mathematics 1,early
+M104,Materials,early
+M201,Signals and Systems,early
+M202,Programming 2,early
+M203,Electronics,early
+M204,Mathematics 2,early
+M301,Control Systems,later
+M302,Digital Design,later
+M303,Communications,later
+M304,Power Systems,later
+M305,Embedded Systems,later
+M306,Data Analysis,later

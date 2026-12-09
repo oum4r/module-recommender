@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module recommender</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #4d555e;
+  --accent: #0b5cad;
+  --on-accent: #ffffff;
+  --line: #c4cad1;
+  --panel: #f1f4f8;
+  --track: #d9dee4;
+  --err: #9b1c1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c;
+    --fg: #e8e8e8;
+    --muted: #b4bac1;
+    --accent: #7ab8ff;
+    --on-accent: #0b1220;
+    --line: #434b55;
+    --panel: #1f252c;
+    --track: #3a424b;
+    --err: #ffb4b4;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 52rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.6rem; margin: 0.5rem 0 0.75rem; }
+h2 { font-size: 1.2rem; margin: 1.75rem 0 0.5rem; }
+p { margin: 0.5rem 0; }
+.notice {
+  background: var(--panel);
+  border-left: 4px solid var(--accent);
+  padding: 0.6rem 0.9rem;
+  margin: 0.75rem 0 1rem;
+}
+.notice strong { display: block; }
+fieldset { border: 1px solid var(--line); padding: 0.6rem 0.9rem; margin: 1rem 0; }
+legend { padding: 0 0.3rem; font-weight: 600; }
+.choice { display: block; margin: 0.3rem 0; }
+.choice input { margin-right: 0.5rem; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+}
+.field label { display: block; font-weight: 600; font-size: 0.95rem; }
+.field .title { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+input[type="text"] {
+  width: 100%;
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  margin-top: 0.25rem;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+}
+input[aria-invalid="true"] { border-width: 3px; border-style: dashed; }
+.msg { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--err); min-height: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border-radius: 3px;
+  border: 1px solid var(--accent);
+  background: var(--bg);
+  color: var(--accent);
+  cursor: pointer;
+}
+button.primary { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.9rem; }
+.rate { display: flex; align-items: center; gap: 0.5rem; }
+.bar { flex: 1 1 auto; min-width: 3rem; height: 0.6rem; background: var(--track); border-radius: 2px; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.num { min-width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+.code { font-weight: 600; }
+.sub { display: block; color: var(--muted); font-size: 0.85rem; }
+.none { color: var(--muted); }
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #333; --accent: #000; --line: #888; --panel: #fff; --track: #ddd; }
+  .actions, fieldset, .noprint { display: none; }
+  .tablewrap { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Module recommender</h1>
+  <div class="notice" role="note">
+    <strong>Example only. Every mark behind this page is made up.</strong>
+    Nothing here describes a real student, module or course.
+  </div>
+
+  <p id="status" role="status"></p>
+
+  <fieldset id="rulebox" hidden>
+    <legend>Rule</legend>
+    <label class="choice"><input type="radio" name="rule" value="threshold" id="rule-threshold"><span id="label-threshold"></span></label>
+    <label class="choice"><input type="radio" name="rule" value="own_average" id="rule-own_average"><span>Did well means: above my own average</span></label>
+  </fieldset>
+
+  <h2>Your early marks</h2>
+  <p>Enter a mark from 0 to 100 for each early module you have taken. Leave a field blank if you have not taken it.</p>
+  <form id="form" novalidate>
+    <div class="grid" id="fields"></div>
+    <div class="actions">
+      <button type="submit" class="primary" id="show">Show my list</button>
+      <button type="button" id="clear">Clear</button>
+      <button type="button" id="example">Fill in an example</button>
+    </div>
+  </form>
+
+  <div id="results" aria-live="polite"></div>
+
+  <h2>How this works</h2>
+  <p>A link is the share of past students who did well in one early module, and also took a later module, who then did well in that later module.</p>
+  <p>Your own early marks pick the links to use. Only the early modules that count as strengths for you are used, and the stronger the mark, the more its links count in your score.</p>
+  <p>Links that rest on fewer than <span id="how-support">5</span> past students are left out, so that no rate rests on one or two students.</p>
+
+  <h2>How to use it</h2>
+  <p>This is a guide, not a prediction. Talk to your personal tutor before choosing your modules.</p>
+  <p>Nothing you type is stored or sent anywhere; it stays in this page.</p>
+</main>
+
+<script src="table.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var RULES = ['threshold', 'own_average'];
+  var hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+
+  /* Pure scoring, mirroring recommender.py. A link in the table already
+     meets min_support, so "support >= min_support" means "the link is present". */
+  function recommenderWeights(earlyMarks, table) {
+    var marks = {};
+    table.early.forEach(function (e) {
+      if (hasOwn(earlyMarks, e.code) && isNum(earlyMarks[e.code])) marks[e.code] = earlyMarks[e.code];
+    });
+    var keys = Object.keys(marks);
+    var w = {};
+    if (table.rule === 'threshold') {
+      keys.forEach(function (k) { if (marks[k] >= table.threshold) w[k] = marks[k]; });
+    } else if (keys.length) {
+      var sum = 0;
+      keys.forEach(function (k) { sum += marks[k]; });
+      var avg = sum / keys.length;
+      keys.forEach(function (k) { if (marks[k] > avg) w[k] = marks[k] - avg; });
+    }
+    return w;
+  }
+
+  function recommenderScore(earlyMarks, table) {
+    var w = recommenderWeights(earlyMarks, table);
+    var out = {};
+    table.later.forEach(function (m) {
+      var num = 0, den = 0;
+      Object.keys(w).forEach(function (a) {
+        var row = table.links[a];
+        if (row && hasOwn(row, m.code)) { num += w[a] * row[m.code]; den += w[a]; }
+      });
+      out[m.code] = den > 0 ? num / den : null;
+    });
+    return out;
+  }
+
+  window.recommenderWeights = recommenderWeights;
+  window.recommenderScore = recommenderScore;
+
+  var tables = window.MODULE_TABLES || {};
+  var keys = RULES.filter(function (k) { return tables[k]; });
+  var statusEl = document.getElementById('status');
+  if (!keys.length) {
+    statusEl.textContent = 'The table file table.js could not be loaded, so this page cannot make a list.';
+    return;
+  }
+  var first = tables[keys[0]];
+  document.getElementById('how-support').textContent = first.min_support;
+
+  var form = document.getElementById('form');
+  var fields = document.getElementById('fields');
+  var results = document.getElementById('results');
+  var shown = false;
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text !== undefined) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+
+  /* Rule control */
+  var rulebox = document.getElementById('rulebox');
+  if (keys.length === 2) {
+    rulebox.hidden = false;
+    document.getElementById('label-threshold').textContent =
+      'Did well means: a mark of ' + tables.threshold.threshold + ' or more';
+    document.getElementById('rule-threshold').checked = true;
+    rulebox.addEventListener('change', function () { if (shown) render(); });
+  }
+  function activeKey() {
+    if (keys.length === 1) return keys[0];
+    return document.getElementById('rule-own_average').checked ? 'own_average' : 'threshold';
+  }
+
+  /* Inputs */
+  first.early.forEach(function (m) {
+    var wrap = el('div', undefined, 'field');
+    var label = el('label');
+    label.htmlFor = 'm-' + m.code;
+    label.appendChild(document.createTextNode(m.code));
+    label.appendChild(el('span', m.title, 'title'));
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.autocomplete = 'off';
+    input.id = 'm-' + m.code;
+    input.dataset.code = m.code;
+    input.setAttribute('aria-describedby', 'e-' + m.code);
+    var msg = el('p', '', 'msg');
+    msg.id = 'e-' + m.code;
+    wrap.appendChild(label);
+    wrap.appendChild(input);
+    wrap.appendChild(msg);
+    fields.appendChild(wrap);
+  });
+
+  function inputs() { return Array.prototype.slice.call(fields.querySelectorAll('input')); }
+
+  function readMarks() {
+    var marks = {}, ok = true;
+    inputs().forEach(function (inp) {
+      var msg = document.getElementById('e-' + inp.dataset.code);
+      var v = inp.value.trim().replace(',', '.');
+      msg.textContent = '';
+      inp.removeAttribute('aria-invalid');
+      if (v === '') return;
+      var n = /^(\d+(\.\d*)?|\.\d+)$/.test(v) ? Number(v) : NaN;
+      if (!isNum(n) || n < 0 || n > 100) {
+        msg.textContent = 'Problem: enter a number from 0 to 100, or leave blank.';
+        inp.setAttribute('aria-invalid', 'true');
+        ok = false;
+      } else {
+        marks[inp.dataset.code] = n;
+      }
+    });
+    return { marks: marks, ok: ok };
+  }
+
+  function pct(v) { return Math.round(v * 100); }
+
+  function rateCell(v, withBar) {
+    var td = el('td');
+    if (v === null || v === undefined) {
+      td.appendChild(el('span', 'Not enough past students to say', 'none'));
+      return td;
+    }
+    var box = el('div', undefined, 'rate');
+    if (withBar) {
+      var bar = el('div', undefined, 'bar');
+      bar.setAttribute('aria-hidden', 'true');
+      var fill = document.createElement('span');
+      fill.style.width = pct(v) + '%';
+      bar.appendChild(fill);
+      box.appendChild(bar);
+    }
+    box.appendChild(el('span', pct(v) + '%', 'num'));
+    td.appendChild(box);
+    return td;
+  }
+
+  function render() {
+    var parsed = readMarks();
+    results.textContent = '';
+    if (!parsed.ok) {
+      results.appendChild(el('p', 'Some marks need fixing. See the messages next to the fields.'));
+      return;
+    }
+    shown = true;
+    var t = tables[activeKey()];
+    var w = recommenderWeights(parsed.marks, t);
+    var strong = Object.keys(w);
+    if (!strong.length) {
+      var need = t.rule === 'threshold'
+        ? 'No early module has a mark of ' + t.threshold + ' or more, so there is nothing to base a list on. Enter your early marks, including at least one of ' + t.threshold + ' or more.'
+        : 'No early mark is above your own average, so there is nothing to base a list on. Enter marks for at least two early modules, with at least one higher than the others.';
+      results.appendChild(el('p', need));
+      return;
+    }
+    var sc = recommenderScore(parsed.marks, t);
+    var rows = t.later.slice().sort(function (a, b) {
+      var sa = sc[a.code], sb = sc[b.code];
+      if ((sa === null) !== (sb === null)) return sa === null ? 1 : -1;
+      if (sa !== sb) return sb - sa;
+      return a.code < b.code ? -1 : 1;
+    });
+
+    results.appendChild(el('h2', 'Your list'));
+    results.appendChild(el('p', 'Early marks counted as strengths: ' +
+      strong.map(function (c) { return c + ' (' + parsed.marks[c] + ')'; }).join(', ') + '.'));
+
+    var wrap = el('div', undefined, 'tablewrap');
+    var table = document.createElement('table');
+    var head = document.createElement('tr');
+    ['Module', 'Students with strengths like yours who did well', 'All students who did well']
+      .forEach(function (h) { var th = el('th', h); th.scope = 'col'; head.appendChild(th); });
+    var thead = document.createElement('thead');
+    thead.appendChild(head);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    rows.forEach(function (m) {
+      var tr = document.createElement('tr');
+      var td = el('td');
+      td.appendChild(el('span', m.code, 'code'));
+      td.appendChild(el('span', m.title, 'sub'));
+      tr.appendChild(td);
+      tr.appendChild(rateCell(sc[m.code], true));
+      tr.appendChild(rateCell(m.general, false));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    results.appendChild(wrap);
+  }
+
+  form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
+
+  document.getElementById('clear').addEventListener('click', function () {
+    inputs().forEach(function (inp) {
+      inp.value = '';
+      inp.removeAttribute('aria-invalid');
+      document.getElementById('e-' + inp.dataset.code).textContent = '';
+    });
+    results.textContent = '';
+    shown = false;
+    var f = inputs()[0];
+    if (f) f.focus();
+  });
+
+  document.getElementById('example').addEventListener('click', function () {
+    var ex = { M101: 72, M102: 55, M103: 64, M104: 70, M201: 58, M202: 75, M203: 61, M204: 66 };
+    inputs().forEach(function (inp) {
+      inp.value = hasOwn(ex, inp.dataset.code) ? String(ex[inp.dataset.code]) : '';
+    });
+    render();
+  });
+})();
+</script>
+</body>
+</html>
