@@ -7,138 +7,287 @@
 <style>
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --fg: #1a1a1a;
-  --muted: #4d555e;
-  --accent: #0b5cad;
+  --bg: #f4f3ee;
+  --surface: #ffffff;
+  --ink: #18211e;
+  --muted: #55605b;
+  --line: #d8d6cc;
+  --field: #8a938e;
+  --accent: #0f6b5c;
+  --accent-ink: #0b5346;
+  --accent-soft: #dcefe9;
   --on-accent: #ffffff;
-  --line: #c4cad1;
-  --panel: #f1f4f8;
-  --track: #d9dee4;
-  --err: #9b1c1c;
+  --track: #e2e0d6;
+  --err: #a3261c;
+  --shadow: 0 1px 2px rgba(24, 33, 30, 0.05), 0 10px 28px -14px rgba(24, 33, 30, 0.22);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #15181c;
-    --fg: #e8e8e8;
-    --muted: #b4bac1;
-    --accent: #7ab8ff;
-    --on-accent: #0b1220;
-    --line: #434b55;
-    --panel: #1f252c;
-    --track: #3a424b;
-    --err: #ffb4b4;
+    --bg: #121614;
+    --surface: #1a201d;
+    --ink: #e9ece8;
+    --muted: #a9b3ad;
+    --line: #2f3833;
+    --field: #76827b;
+    --accent: #5fd0b8;
+    --accent-ink: #9fe6d5;
+    --accent-soft: #17362f;
+    --on-accent: #06231d;
+    --track: #2a322e;
+    --err: #ffb3a8;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { accent-color: var(--accent); scrollbar-color: var(--field) var(--bg); }
+::selection { background: var(--accent); color: var(--on-accent); }
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--fg);
+  color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 1rem;
   line-height: 1.5;
 }
-main { max-width: 52rem; margin: 0 auto; padding: 1rem; }
-h1 { font-size: 1.6rem; margin: 0.5rem 0 0.75rem; }
-h2 { font-size: 1.2rem; margin: 1.75rem 0 0.5rem; }
+main { max-width: 66rem; margin: 0 auto; padding: 1.5rem 1.25rem 5rem; }
+h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.6rem; text-wrap: balance; }
+h2 { font-size: 1.3rem; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 0.25rem; }
+h3 { font-size: 1.08rem; line-height: 1.3; margin: 0; }
 p { margin: 0.5rem 0; }
-.notice {
-  background: var(--panel);
-  border-left: 4px solid var(--accent);
-  padding: 0.6rem 0.9rem;
-  margin: 0.75rem 0 1rem;
+.lede { max-width: 60ch; font-size: 1.08rem; margin: 0; }
+.example-note {
+  display: inline-block;
+  margin: 1rem 0 0;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.92rem;
 }
-.notice strong { display: block; }
-fieldset { border: 1px solid var(--line); padding: 0.6rem 0.9rem; margin: 1rem 0; }
-legend { padding: 0 0.3rem; font-weight: 600; }
-.choice { display: block; margin: 0.3rem 0; }
-.choice input { margin-right: 0.5rem; }
-.grid {
+.example-note strong { color: var(--ink); }
+.hint { color: var(--muted); font-size: 0.95rem; margin: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Rule choice */
+.rule { border: 0; padding: 0; margin: 1.75rem 0 0; min-width: 0; }
+.rule legend { padding: 0; font-weight: 600; margin-bottom: 0.4rem; }
+.seg { display: inline-flex; gap: 0.25rem; padding: 0.25rem; background: var(--track); border-radius: 12px; }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span {
+  display: block;
+  padding: 0.55rem 0.85rem;
+  border-radius: 9px;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+.seg label:hover span { color: var(--ink); }
+.seg input:checked + span { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(24, 33, 30, 0.18); }
+.seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+#rule-help { max-width: 68ch; margin: 0.6rem 0 0; }
+
+/* Two areas: marks, then the list */
+.work { display: grid; gap: 2.5rem; margin-top: 2rem; }
+@media (min-width: 56rem) {
+  main { padding: 2.5rem 2rem 4rem; }
+  .work { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 3rem; align-items: start; }
+}
+
+/* Marks */
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 1.25rem 1.25rem 1rem; }
+.rows { margin-top: 0.9rem; }
+.row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) auto 4.6rem;
+  align-items: center;
+  gap: 0 0.7rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
 }
-.field label { display: block; font-weight: 600; font-size: 0.95rem; }
-.field .title { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
-input[type="text"] {
+.row label { grid-column: 1; cursor: text; padding: 0.15rem 0; }
+.row .tag { grid-column: 2; }
+.row input { grid-column: 3; }
+.row .name { display: block; font-weight: 600; line-height: 1.3; }
+.row .code { display: block; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.row input {
   width: 100%;
+  min-height: 2.75rem;
   font: inherit;
-  padding: 0.4rem 0.5rem;
-  margin-top: 0.25rem;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--muted);
-  border-radius: 3px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  padding: 0.4rem 0.6rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  caret-color: var(--accent);
+  transition: border-color 150ms ease-out;
 }
-input[aria-invalid="true"] { border-width: 3px; border-style: dashed; }
-.msg { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--err); min-height: 0; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.row input:hover { border-color: var(--ink); }
+.row input[aria-invalid="true"] { border: 2px dashed var(--err); }
+.msg { grid-column: 1 / -1; margin: 0.25rem 0 0.1rem; font-size: 0.88rem; color: var(--err); }
+.msg:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 button {
   font: inherit;
+  font-weight: 600;
+  min-height: 2.75rem;
   padding: 0.5rem 1rem;
-  border-radius: 3px;
-  border: 1px solid var(--accent);
-  background: var(--bg);
-  color: var(--accent);
+  border-radius: 9px;
+  border: 1px solid var(--field);
+  background: var(--surface);
+  color: var(--ink);
   cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
-button.primary { background: var(--accent); color: var(--on-accent); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.tablewrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 0.9rem; }
-.rate { display: flex; align-items: center; gap: 0.5rem; }
-.bar { flex: 1 1 auto; min-width: 3rem; height: 0.6rem; background: var(--track); border-radius: 2px; }
-.bar span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
-.num { min-width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; }
-.code { font-weight: 600; }
-.sub { display: block; color: var(--muted); font-size: 0.85rem; }
-.none { color: var(--muted); }
+button:hover { border-color: var(--ink); }
+button:active { background: var(--track); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:hover { border-color: var(--ink); }
+
+/* The list */
+.empty { margin-top: 1rem; padding: 1.5rem; border: 1px dashed var(--field); border-radius: 14px; max-width: 34rem; }
+.empty p { margin: 0.35rem 0 1rem; color: var(--muted); }
+.empty p:last-child { margin-bottom: 0; }
+.basis { max-width: 62ch; margin: 0.25rem 0 0; }
+.key { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin: 1rem 0 0.25rem; color: var(--muted); font-size: 0.9rem; }
+.key span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.key i { display: inline-block; flex: none; }
+.key .k-fill { width: 1.4rem; height: 10px; border-radius: 4px; background: var(--accent); }
+.key .k-mark { width: 2px; height: 18px; background: var(--ink); }
+.items { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+.item {
+  counter-increment: rank;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0 0.6rem;
+  padding: 1.1rem 0 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.item::before { content: counter(rank); color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.item .code { color: var(--muted); font-weight: 400; font-size: 0.88rem; margin-left: 0.4rem; font-variant-numeric: tabular-nums; }
+.meter { display: flex; align-items: center; gap: 0.75rem; margin: 0.65rem 0 0.55rem; }
+.track { position: relative; flex: 1 1 auto; height: 10px; background: var(--track); border-radius: 4px; }
+.fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+.mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); transition: left 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pct { min-width: 3rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.say { margin: 0; max-width: 58ch; }
+.all { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.93rem; }
+.unscored { border-top: 1px solid var(--line); padding-top: 1rem; margin: 0; color: var(--muted); max-width: 62ch; }
+.advice { margin-top: 1.5rem; padding: 0.9rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; max-width: 62ch; }
+.advice p { margin: 0; }
+.advice p + p { margin-top: 0.35rem; color: var(--muted); font-size: 0.93rem; }
+
+/* Phone: a way down to the list */
+.jump {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 6px 18px -6px rgba(24, 33, 30, 0.5);
+  white-space: nowrap;
+}
+@media (min-width: 56rem) { .jump { display: none; } }
+
+details { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1rem; max-width: 68ch; }
+summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }
+details p { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fill, .mark, .seg span, button, .row input { transition: none; }
+}
 @media print {
-  :root { --bg: #fff; --fg: #000; --muted: #333; --accent: #000; --line: #888; --panel: #fff; --track: #ddd; }
-  .actions, fieldset, .noprint { display: none; }
-  .tablewrap { overflow: visible; }
+  :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #333; --line: #999; --accent: #000; --on-accent: #fff; --track: #ddd; --shadow: none; }
+  .actions, .rule, .jump, .empty, details { display: none; }
+  .work { display: block; }
+  .sheet { border: 0; padding: 0; margin-bottom: 1.5rem; }
+  .row input { border: 0; }
 }
 </style>
 </head>
 <body>
 <main>
-  <h1>Module recommender</h1>
-  <div class="notice" role="note">
-    <strong>Example only. Every mark behind this page is made up.</strong>
-    Nothing here describes a real student, module or course.
-  </div>
+  <h1>Which later modules might suit you?</h1>
+  <p class="lede">Type in the marks you have so far. The list shows how past students with strengths like yours got on in each later module.</p>
+  <p class="example-note" role="note"><strong>Example only.</strong> Every mark behind this page is made up. Nothing here describes a real student, module or course.</p>
 
   <p id="status" role="status"></p>
 
-  <fieldset id="rulebox" hidden>
-    <legend>Rule</legend>
-    <label class="choice"><input type="radio" name="rule" value="threshold" id="rule-threshold"><span id="label-threshold"></span></label>
-    <label class="choice"><input type="radio" name="rule" value="own_average" id="rule-own_average"><span>Did well means: above my own average</span></label>
-  </fieldset>
-
-  <h2>Your early marks</h2>
-  <p>Enter a mark from 0 to 100 for each early module you have taken. Leave a field blank if you have not taken it.</p>
-  <form id="form" novalidate>
-    <div class="grid" id="fields"></div>
-    <div class="actions">
-      <button type="submit" class="primary" id="show">Show my list</button>
-      <button type="button" id="clear">Clear</button>
-      <button type="button" id="example">Fill in an example</button>
+  <fieldset class="rule" id="rulebox" hidden>
+    <legend>Doing well means</legend>
+    <div class="seg">
+      <label><input type="radio" name="rule" value="threshold" id="rule-threshold"><span id="label-threshold"></span></label>
+      <label><input type="radio" name="rule" value="own_average" id="rule-own_average"><span>above my own average</span></label>
     </div>
-  </form>
+  </fieldset>
+  <p class="hint" id="rule-help"></p>
 
-  <div id="results" aria-live="polite"></div>
+  <div class="work" id="work" hidden>
+    <form class="sheet" id="form" novalidate>
+      <h2 id="marks-title">Your marks so far</h2>
+      <p class="hint">Fill in the ones you have, out of 100. Leave the rest blank.</p>
+      <div class="rows" id="fields"></div>
+      <div class="actions">
+        <button type="button" id="example">Try an example</button>
+        <button type="button" id="clear" hidden>Clear all</button>
+      </div>
+    </form>
 
-  <h2>How this works</h2>
-  <p>A link is the share of past students who did well in one early module, and also took a later module, who then did well in that later module.</p>
-  <p>Your own early marks pick the links to use. Only the early modules that count as strengths for you are used, and the stronger the mark, the more its links count in your score.</p>
-  <p>Links that rest on fewer than <span id="how-support">5</span> past students are left out, so that no rate rests on one or two students.</p>
+    <section id="list" aria-labelledby="list-title">
+      <h2 id="list-title">Your list</h2>
 
-  <h2>How to use it</h2>
-  <p>This is a guide, not a prediction. Talk to your personal tutor before choosing your modules.</p>
-  <p>Nothing you type is stored or sent anywhere; it stays in this page.</p>
+      <div class="empty" id="empty">
+        <h3 id="empty-title"></h3>
+        <p id="empty-text"></p>
+        <button type="button" class="primary" id="empty-action" hidden></button>
+      </div>
+
+      <div id="filled" hidden>
+        <p class="basis" id="basis"></p>
+        <p class="key" aria-hidden="true">
+          <span><i class="k-fill"></i>Students with strengths like yours</span>
+          <span><i class="k-mark"></i>All students</span>
+        </p>
+        <ol class="items" id="items"></ol>
+        <p class="unscored" id="unscored" hidden></p>
+        <div class="advice">
+          <p><strong>This is a guide, not a prediction.</strong> Talk to your personal tutor before you choose.</p>
+          <p>Nothing you type is stored or sent anywhere. It stays on this page.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="vh" id="announce" role="status" aria-live="polite"></p>
+  <a class="jump" id="jump" href="#list" hidden>See your list</a>
+
+  <details>
+    <summary>How does this work?</summary>
+    <p>Take one of your strong modules. The page looks at past students who also did well in it and went on to take a later module, and counts how many of them did well there.</p>
+    <p>It does this for each of your strong modules and combines the answers. The stronger your mark in a module, the more that module counts.</p>
+    <p>A figure that would rest on fewer than <span id="how-support">5</span> past students is left out, so that no figure rests on one or two people.</p>
+  </details>
 </main>
 
 <script src="table.js"></script>
@@ -195,12 +344,16 @@ th { font-size: 0.9rem; }
     return;
   }
   var first = tables[keys[0]];
-  document.getElementById('how-support').textContent = first.min_support;
+  var $ = function (id) { return document.getElementById(id); };
+  $('how-support').textContent = first.min_support;
+  $('work').hidden = false;
 
-  var form = document.getElementById('form');
-  var fields = document.getElementById('fields');
-  var results = document.getElementById('results');
-  var shown = false;
+  var fields = $('fields');
+  var itemsEl = $('items');
+  var rows = {};      /* early code -> { input, msg, tag } */
+  var items = {};     /* later code -> { li, fill, mark, pct, say, all } */
+  var titles = {};
+  first.early.forEach(function (m) { titles[m.code] = m.title; });
 
   function el(tag, text, cls) {
     var e = document.createElement(tag);
@@ -209,161 +362,236 @@ th { font-size: 0.9rem; }
     return e;
   }
 
-  /* Rule control */
-  var rulebox = document.getElementById('rulebox');
+  /* Which rule */
+  var rulebox = $('rulebox');
   if (keys.length === 2) {
     rulebox.hidden = false;
-    document.getElementById('label-threshold').textContent =
-      'Did well means: a mark of ' + tables.threshold.threshold + ' or more';
-    document.getElementById('rule-threshold').checked = true;
-    rulebox.addEventListener('change', function () { if (shown) render(); });
+    $('label-threshold').textContent = tables.threshold.threshold + ' or more';
+    $('rule-threshold').checked = true;
+    rulebox.addEventListener('change', update);
   }
   function activeKey() {
     if (keys.length === 1) return keys[0];
-    return document.getElementById('rule-own_average').checked ? 'own_average' : 'threshold';
+    return $('rule-own_average').checked ? 'own_average' : 'threshold';
+  }
+  function ruleHelp(t) {
+    if (t.rule === 'threshold') {
+      return (keys.length === 1 ? 'Doing well means a mark of ' + t.threshold + ' or more. ' : '') +
+        'A module is one of your strengths at ' + t.threshold + ' or more, and past students are counted the same way.';
+    }
+    return (keys.length === 1 ? 'Doing well means a mark above your own average. ' : '') +
+      'A module is one of your strengths when your mark is above your own average. Past students are counted the same way, each against their own average.' +
+      (keys.length === 2 ? ' Worth trying if few of your marks reach ' + tables.threshold.threshold + '.' : '');
   }
 
-  /* Inputs */
+  /* Marks: one row per early module */
   first.early.forEach(function (m) {
-    var wrap = el('div', undefined, 'field');
+    var row = el('div', undefined, 'row');
     var label = el('label');
     label.htmlFor = 'm-' + m.code;
-    label.appendChild(document.createTextNode(m.code));
-    label.appendChild(el('span', m.title, 'title'));
+    label.appendChild(el('span', m.title || m.code, 'name'));
+    if (m.title) label.appendChild(el('span', m.code, 'code'));
+    var tag = el('span', 'Strength', 'tag');
+    tag.id = 't-' + m.code;
+    tag.hidden = true;
     var input = document.createElement('input');
     input.type = 'text';
     input.inputMode = 'decimal';
     input.autocomplete = 'off';
+    input.maxLength = 6;
     input.id = 'm-' + m.code;
-    input.dataset.code = m.code;
-    input.setAttribute('aria-describedby', 'e-' + m.code);
+    input.setAttribute('aria-describedby', 't-' + m.code + ' e-' + m.code);
     var msg = el('p', '', 'msg');
     msg.id = 'e-' + m.code;
-    wrap.appendChild(label);
-    wrap.appendChild(input);
-    wrap.appendChild(msg);
-    fields.appendChild(wrap);
+    row.appendChild(label);
+    row.appendChild(tag);
+    row.appendChild(input);
+    row.appendChild(msg);
+    fields.appendChild(row);
+    rows[m.code] = { input: input, msg: msg, tag: tag };
   });
-
-  function inputs() { return Array.prototype.slice.call(fields.querySelectorAll('input')); }
+  fields.addEventListener('input', update);
 
   function readMarks() {
-    var marks = {}, ok = true;
-    inputs().forEach(function (inp) {
-      var msg = document.getElementById('e-' + inp.dataset.code);
-      var v = inp.value.trim().replace(',', '.');
-      msg.textContent = '';
-      inp.removeAttribute('aria-invalid');
+    var marks = {}, typed = 0;
+    Object.keys(rows).forEach(function (code) {
+      var r = rows[code];
+      var v = r.input.value.trim().replace(',', '.');
+      r.msg.textContent = '';
+      r.input.removeAttribute('aria-invalid');
       if (v === '') return;
+      typed += 1;
       var n = /^(\d+(\.\d*)?|\.\d+)$/.test(v) ? Number(v) : NaN;
       if (!isNum(n) || n < 0 || n > 100) {
-        msg.textContent = 'Problem: enter a number from 0 to 100, or leave blank.';
-        inp.setAttribute('aria-invalid', 'true');
-        ok = false;
+        r.msg.textContent = 'Use a number from 0 to 100, or leave this blank.';
+        r.input.setAttribute('aria-invalid', 'true');
       } else {
-        marks[inp.dataset.code] = n;
+        marks[code] = n;
       }
     });
-    return { marks: marks, ok: ok };
+    return { marks: marks, typed: typed };
   }
 
+  /* Wording */
   function pct(v) { return Math.round(v * 100); }
-
-  function rateCell(v, withBar) {
-    var td = el('td');
-    if (v === null || v === undefined) {
-      td.appendChild(el('span', 'Not enough past students to say', 'none'));
-      return td;
-    }
-    var box = el('div', undefined, 'rate');
-    if (withBar) {
-      var bar = el('div', undefined, 'bar');
-      bar.setAttribute('aria-hidden', 'true');
-      var fill = document.createElement('span');
-      fill.style.width = pct(v) + '%';
-      bar.appendChild(fill);
-      box.appendChild(bar);
-    }
-    box.appendChild(el('span', pct(v) + '%', 'num'));
-    td.appendChild(box);
-    return td;
+  function inTen(v) {
+    var n = Math.round(v * 10);
+    if (n <= 0) return 'Almost none of the';
+    if (n >= 10) return 'Almost all';
+    return 'About ' + n + ' in 10';
+  }
+  function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+  function listOf(names) {
+    if (names.length < 2) return names.join('');
+    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
   }
 
-  function render() {
+  function itemFor(m) {
+    if (items[m.code]) return items[m.code];
+    var li = el('li', undefined, 'item');
+    var body = el('div');
+    var h = el('h3', m.title || m.code);
+    if (m.title) h.appendChild(el('span', m.code, 'code'));
+    var meter = el('div', undefined, 'meter');
+    meter.setAttribute('aria-hidden', 'true');
+    var track = el('div', undefined, 'track');
+    var fill = el('div', undefined, 'fill');
+    var mark = el('div', undefined, 'mark');
+    track.appendChild(fill);
+    track.appendChild(mark);
+    var num = el('span', '', 'pct');
+    meter.appendChild(track);
+    meter.appendChild(num);
+    var say = el('p', '', 'say');
+    var all = el('p', '', 'all');
+    body.appendChild(h);
+    body.appendChild(meter);
+    body.appendChild(say);
+    body.appendChild(all);
+    li.appendChild(body);
+    items[m.code] = { li: li, fill: fill, mark: mark, pct: num, say: say, all: all };
+    return items[m.code];
+  }
+
+  var emptyAction = null;
+  function showEmpty(title, text, actionLabel, action) {
+    $('filled').hidden = true;
+    $('empty').hidden = false;
+    $('empty-title').textContent = title;
+    $('empty-text').textContent = text;
+    var b = $('empty-action');
+    b.hidden = !actionLabel;
+    b.textContent = actionLabel || '';
+    emptyAction = action || null;
+    $('jump').hidden = true;
+  }
+  $('empty-action').addEventListener('click', function () { if (emptyAction) emptyAction(); });
+
+  var announceTimer = null;
+  function announce(text) {
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () { $('announce').textContent = text; }, 700);
+  }
+
+  var listOffScreen = false;
+
+  function update() {
     var parsed = readMarks();
-    results.textContent = '';
-    if (!parsed.ok) {
-      results.appendChild(el('p', 'Some marks need fixing. See the messages next to the fields.'));
-      return;
-    }
-    shown = true;
     var t = tables[activeKey()];
     var w = recommenderWeights(parsed.marks, t);
     var strong = Object.keys(w);
-    if (!strong.length) {
-      var need = t.rule === 'threshold'
-        ? 'No early module has a mark of ' + t.threshold + ' or more, so there is nothing to base a list on. Enter your early marks, including at least one of ' + t.threshold + ' or more.'
-        : 'No early mark is above your own average, so there is nothing to base a list on. Enter marks for at least two early modules, with at least one higher than the others.';
-      results.appendChild(el('p', need));
+    $('rule-help').textContent = ruleHelp(t);
+    Object.keys(rows).forEach(function (code) { rows[code].tag.hidden = !hasOwn(w, code); });
+    $('clear').hidden = parsed.typed === 0;
+
+    if (!Object.keys(parsed.marks).length) {
+      showEmpty('Your list will appear here',
+        'Type a mark and the list builds as you go. There is no button to press.',
+        canExample ? 'Try an example' : '', fillExample);
+      announce('');
       return;
     }
+    if (!strong.length) {
+      if (t.rule === 'threshold') {
+        showEmpty('No strengths to go on yet',
+          'None of the marks you entered is ' + t.threshold + ' or more, so there is nothing to build a list from.',
+          keys.length === 2 ? 'Use my own average instead' : '',
+          function () { $('rule-own_average').checked = true; update(); $('rule-own_average').focus(); });
+      } else {
+        showEmpty('Add one more mark',
+          'With one mark, or marks that are all the same, none stands out above your average. Add another to see your list.');
+      }
+      announce($('empty-title').textContent + '. ' + $('empty-text').textContent);
+      return;
+    }
+
     var sc = recommenderScore(parsed.marks, t);
-    var rows = t.later.slice().sort(function (a, b) {
+    var order = t.later.slice().sort(function (a, b) {
       var sa = sc[a.code], sb = sc[b.code];
       if ((sa === null) !== (sb === null)) return sa === null ? 1 : -1;
       if (sa !== sb) return sb - sa;
       return a.code < b.code ? -1 : 1;
     });
 
-    results.appendChild(el('h2', 'Your list'));
-    results.appendChild(el('p', 'Early marks counted as strengths: ' +
-      strong.map(function (c) { return c + ' (' + parsed.marks[c] + ')'; }).join(', ') + '.'));
+    $('empty').hidden = true;
+    $('filled').hidden = false;
+    $('basis').textContent = 'Built from your ' + (strong.length === 1 ? 'strength' : 'strengths') + ': ' +
+      listOf(strong.map(function (c) { return (titles[c] || c) + ' (' + parsed.marks[c] + ')'; })) + '.';
 
-    var wrap = el('div', undefined, 'tablewrap');
-    var table = document.createElement('table');
-    var head = document.createElement('tr');
-    ['Module', 'Students with strengths like yours who did well', 'All students who did well']
-      .forEach(function (h) { var th = el('th', h); th.scope = 'col'; head.appendChild(th); });
-    var thead = document.createElement('thead');
-    thead.appendChild(head);
-    table.appendChild(thead);
-    var tbody = document.createElement('tbody');
-    rows.forEach(function (m) {
-      var tr = document.createElement('tr');
-      var td = el('td');
-      td.appendChild(el('span', m.code, 'code'));
-      td.appendChild(el('span', m.title, 'sub'));
-      tr.appendChild(td);
-      tr.appendChild(rateCell(sc[m.code], true));
-      tr.appendChild(rateCell(m.general, false));
-      tbody.appendChild(tr);
+    var unscored = [];
+    itemsEl.textContent = '';
+    order.forEach(function (m) {
+      var v = sc[m.code];
+      if (v === null || v === undefined) { unscored.push(m.title || m.code); return; }
+      var it = itemFor(m);
+      it.fill.style.width = pct(v) + '%';
+      it.pct.textContent = pct(v) + '%';
+      it.say.textContent = inTen(v) + ' past students with strengths like yours did well here.';
+      if (isNum(m.general)) {
+        it.mark.hidden = false;
+        it.mark.style.left = pct(m.general) + '%';
+        it.all.textContent = 'All students who took it: ' + lowerFirst(inTen(m.general)).replace(' of the', '') + ' (' + pct(m.general) + '%).';
+      } else {
+        it.mark.hidden = true;
+        it.all.textContent = 'All students who took it: not enough past students to say.';
+      }
+      itemsEl.appendChild(it.li);
     });
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-    results.appendChild(wrap);
+    var un = $('unscored');
+    un.hidden = !unscored.length;
+    un.textContent = unscored.length ? 'Not enough past students to say for ' + listOf(unscored) + '.' : '';
+
+    var scored = order.filter(function (m) { return sc[m.code] !== null && sc[m.code] !== undefined; });
+    $('jump').hidden = !(listOffScreen && scored.length);
+    announce('Your list is updated. ' + (scored.length ? 'First: ' + (scored[0].title || scored[0].code) + ', ' + pct(sc[scored[0].code]) + ' percent.' : ''));
   }
 
-  form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
-
-  document.getElementById('clear').addEventListener('click', function () {
-    inputs().forEach(function (inp) {
-      inp.value = '';
-      inp.removeAttribute('aria-invalid');
-      document.getElementById('e-' + inp.dataset.code).textContent = '';
-    });
-    results.textContent = '';
-    shown = false;
-    var f = inputs()[0];
-    if (f) f.focus();
+  /* Example and clear */
+  var EXAMPLE = { M101: 72, M102: 55, M103: 64, M104: 70, M201: 58, M202: 75, M203: 61, M204: 66 };
+  var canExample = Object.keys(EXAMPLE).some(function (c) { return hasOwn(rows, c); });
+  $('example').hidden = !canExample;
+  function fillExample() {
+    Object.keys(rows).forEach(function (c) { rows[c].input.value = hasOwn(EXAMPLE, c) ? String(EXAMPLE[c]) : ''; });
+    update();
+  }
+  $('example').addEventListener('click', fillExample);
+  $('clear').addEventListener('click', function () {
+    Object.keys(rows).forEach(function (c) { rows[c].input.value = ''; });
+    update();
+    var f = rows[first.early[0].code];
+    if (f) f.input.focus();
   });
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); });
 
-  document.getElementById('example').addEventListener('click', function () {
-    var ex = { M101: 72, M102: 55, M103: 64, M104: 70, M201: 58, M202: 75, M203: 61, M204: 66 };
-    inputs().forEach(function (inp) {
-      inp.value = hasOwn(ex, inp.dataset.code) ? String(ex[inp.dataset.code]) : '';
-    });
-    render();
-  });
+  /* Phone: offer a way down to the list while it is off screen */
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      listOffScreen = !entries[0].isIntersecting;
+      $('jump').hidden = !(listOffScreen && !$('filled').hidden);
+    }).observe($('list'));
+  }
+
+  update();
 })();
 </script>
 </body>
