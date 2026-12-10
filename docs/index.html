@@ -230,7 +230,7 @@ details p { color: var(--muted); }
 <main>
   <h1>Which later modules might suit you?</h1>
   <p class="lede">Type in the marks you have so far. The list shows how past students with strengths like yours got on in each later module.</p>
-  <p class="example-note" role="note"><strong>Example only.</strong> Every mark behind this page is made up. Nothing here describes a real student, module or course.</p>
+  <p class="example-note" id="example-note" role="note" hidden><strong>Example only.</strong> Every mark behind this page is made up. Nothing here describes a real student, module or course.</p>
 
   <p id="status" role="status"></p>
 
@@ -570,6 +570,7 @@ details p { color: var(--muted); }
   var EXAMPLE = { M101: 72, M102: 55, M103: 64, M104: 70, M201: 58, M202: 75, M203: 61, M204: 66 };
   var canExample = Object.keys(EXAMPLE).some(function (c) { return hasOwn(rows, c); });
   $('example').hidden = !canExample;
+  $('example-note').hidden = !canExample;   /* the notice is for the made-up example table only */
   function fillExample() {
     Object.keys(rows).forEach(function (c) { rows[c].input.value = hasOwn(EXAMPLE, c) ? String(EXAMPLE[c]) : ''; });
     update();
