@@ -4,6 +4,19 @@ A small tool that suggests which later modules a student may do well in, using t
 
 Every mark in the example data is made up. The example describes no real student, module or course.
 
+## How it works
+
+There are two steps. No marks are uploaded anywhere.
+
+1. **Staff set it up.** Put past students' marks in a spreadsheet and run the script on your own computer. It makes one small file of percentages, for example "of the students who did well in module X, 60% also did well in module Y". The marks never leave your computer.
+2. **Students use the web page.** A student types in the marks they have so far and gets a list of later modules, showing how past students with similar strengths got on in each one.
+
+Good to know:
+
+- **Nothing a student types is saved or sent.** It stays in their browser and is gone when they close the page.
+- **The page does not learn from students.** The percentages only change when staff run the script again with newer marks.
+- **It needs past marks.** A department with no past marks cannot use it, and a later module that too few past students took shows as "not enough past students to say".
+
 ## Try it
 
 ```
